@@ -33,19 +33,17 @@ O botão **Gerar prévia** cria uma página permanente dentro deste app em `/p/<
 
 Depois de marcar como vendido, o painel libera **Exportar projeto**, que baixa ZIP estático com `index.html` e instruções de publicação no Cloudflare Pages. O ZIP não cria outro repositório nem deploy.
 
-No modo local, prévias ficam em `dados.json` e os links ficam públicos para quem conhece o slug. No Vercel, a função pública procura apenas o slug pedido e devolve o HTML daquela página; as operações do painel exigem login. O Supabase guarda os registros em `site_previews`, com RLS restrita à equipe autenticada; o acesso anônimo ao banco fica bloqueado.
+No modo local, prévias ficam em `dados.json` e os links ficam públicos para quem conhece o slug. No Vercel, a função pública procura apenas o slug pedido e devolve o HTML daquela página; as operações do painel exigem login. O Neon guarda os registros, com RLS da equipe autenticada; visitantes só leem a prévia ativa pelo slug.
 
-## Vercel + Supabase
+## Vercel + Neon
 
-O projeto inclui o handler serverless em `api/[...path].js`, configuração Vercel e o esquema Postgres em `supabase/schema.sql`.
+O projeto está conectado ao repositório GitHub `caiionog/prospecta-local-app` e ao projeto Vercel `prospecta-local-app`. A integração Neon fornece `DATABASE_URL` e `DATABASE_URL_UNPOOLED` ao Vercel. O app usa Neon Managed Auth, Neon Data API e Postgres; as tabelas e políticas ficam em `neon/schema.sql`.
 
-1. Crie um projeto Supabase e execute `supabase/schema.sql` no SQL Editor. O esquema inclui a tabela de prévias `site_previews` e as regras RLS.
-2. Crie a primeira conta em Supabase Auth com uma senha forte. Obtenha o UUID desse usuário e promova-o no SQL Editor: `update public.profiles set role='admin' where id='UUID_DA_CONTA';` O trigger do esquema cria o perfil no cadastro.
-3. Importe este diretório como projeto na Vercel, usando `public` como diretório de saída (já definido em `vercel.json`).
-4. Cadastre `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambiente do projeto Vercel. Use `.env.example` como referência. **Nunca exponha a service-role key no navegador nem a commite no Git.**
-5. Faça o deploy. O login hospedado usa e-mail e senha de Supabase Auth. O administrador cria contas pela área **Configurações**. Leads e vendas ficam no Postgres; cada venda contém `profile_id`, uma FK para o perfil autenticado que a registrou.
+O esquema inicial foi aplicado ao branch `production` do banco Neon `neondb`. No primeiro acesso hospedado, informe seu e-mail e crie uma senha com pelo menos 8 caracteres. Essa primeira conta vinculada vira administradora. Depois, o admin adiciona as contas do time em **Configurações**. Não há senha inicial compartilhada nem senha padrão da nuvem.
 
-O acesso local `admin` / `1234` é apenas para rodar no computador e não é usado na nuvem. A tabela `sales.profile_id` identifica o vendedor; a política RLS impede que um usuário atribua vendas ao perfil de outra pessoa. A chave de serviço fica somente no servidor Vercel.
+O build do Vercel executa `npm run build` e gera `public/assets/neon-client.bundle.js`. As variáveis do banco são mantidas no Vercel, fora do navegador e do Git. Leads, pesquisas, prévias e vendas ficam no Postgres; cada venda referencia o perfil que a registrou.
+
+Para configurar uma instalação nova, conecte o projeto Neon ao Vercel, habilite Neon Auth e Data API, aplique `neon/schema.sql` na branch de produção e faça o deploy. Em instalação local sem Neon, o app continua usando `dados.json` e o login local `admin` / `1234`.
 
 ## Publicar no GitHub e compartilhar com a equipe
 

@@ -5,3 +5,5 @@ dados.json.tmp
 !.env.example
 node_modules/
 .vercel/
+
+.npm-cache/
