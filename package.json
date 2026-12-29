@@ -1,0 +1,12 @@
+{
+  "name": "prospecta-local-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Busca de negócios locais com OpenStreetMap, pipeline e criador de sites.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

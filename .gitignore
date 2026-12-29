@@ -1,0 +1,7 @@
+dados.json
+dados.json.tmp
+.env
+.env.*
+!.env.example
+node_modules/
+.vercel/
