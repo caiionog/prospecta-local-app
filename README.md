@@ -27,11 +27,19 @@ OpenStreetMap é uma base comunitária e não lista todos os estabelecimentos. O
 
 Cada categoria tem paleta, chamada, lista inicial de serviços e ilustração vetorial própria incorporada no arquivo. Barbearia, salão, pet shop, academia, pilates, dentista, restaurante, oficina, padaria, imobiliária, veterinário e café têm temas próprios. A foto opcional enviada pelo usuário é incorporada ao HTML. O modelo de agendamento envia uma solicitação pelo WhatsApp, mas não bloqueia agenda nem confirma disponibilidade. Revise serviços e informações com o estabelecimento antes de publicar.
 
+## Prévia hospedada
+
+O botão **Gerar prévia** cria uma página permanente dentro deste app em `/p/<slug>`, com nome normalizado e um código aleatório. A página usa os dados salvos do estabelecimento, exibe aviso de demonstração e `noindex`; campos ausentes ficam identificados. Serviços e texto institucional só aparecem quando a equipe os informa. Prévia expira em 15 dias. **Renovar** inicia novo prazo; apagar é lógico, então o link passa a mostrar “Prévia indisponível”.
+
+Depois de marcar como vendido, o painel libera **Exportar projeto**, que baixa ZIP estático com `index.html` e instruções de publicação no Cloudflare Pages. O ZIP não cria outro repositório nem deploy.
+
+No modo local, prévias ficam em `dados.json` e os links ficam públicos para quem conhece o slug. No Vercel, a função pública procura apenas o slug pedido e devolve o HTML daquela página; as operações do painel exigem login. O Supabase guarda os registros em `site_previews`, com RLS restrita à equipe autenticada; o acesso anônimo ao banco fica bloqueado.
+
 ## Vercel + Supabase
 
 O projeto inclui o handler serverless em `api/[...path].js`, configuração Vercel e o esquema Postgres em `supabase/schema.sql`.
 
-1. Crie um projeto Supabase e execute `supabase/schema.sql` no SQL Editor.
+1. Crie um projeto Supabase e execute `supabase/schema.sql` no SQL Editor. O esquema inclui a tabela de prévias `site_previews` e as regras RLS.
 2. Crie a primeira conta em Supabase Auth com uma senha forte. Obtenha o UUID desse usuário e promova-o no SQL Editor: `update public.profiles set role='admin' where id='UUID_DA_CONTA';` O trigger do esquema cria o perfil no cadastro.
 3. Importe este diretório como projeto na Vercel, usando `public` como diretório de saída (já definido em `vercel.json`).
 4. Cadastre `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambiente do projeto Vercel. Use `.env.example` como referência. **Nunca exponha a service-role key no navegador nem a commite no Git.**

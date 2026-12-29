@@ -52,6 +52,21 @@ create table if not exists public.search_runs (
 );
 create index if not exists search_runs_recent_idx on public.search_runs(searched_at desc);
 
+create table if not exists public.site_previews (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9-]+-[a-f0-9]{6}$'),
+  prospect_id text not null references public.prospects(id) on delete cascade,
+  preview_data jsonb not null,
+  created_by uuid not null references public.profiles(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '15 days'),
+  sold_at timestamptz,
+  deleted_at timestamptz
+);
+create index if not exists site_previews_prospect_idx on public.site_previews(prospect_id);
+create index if not exists site_previews_active_idx on public.site_previews(expires_at) where deleted_at is null;
+
 create table if not exists public.sales (
   id uuid primary key default gen_random_uuid(),
   prospect_id text not null references public.prospects(id) on delete restrict,
@@ -89,6 +104,7 @@ for each row execute procedure public.create_prospecta_profile();
 alter table public.profiles enable row level security;
 alter table public.prospects enable row level security;
 alter table public.search_runs enable row level security;
+alter table public.site_previews enable row level security;
 alter table public.sales enable row level security;
 
 drop policy if exists profiles_team_read on public.profiles;
@@ -109,6 +125,15 @@ drop policy if exists search_runs_team_read on public.search_runs;
 create policy search_runs_team_read on public.search_runs for select to authenticated using (true);
 drop policy if exists search_runs_member_insert on public.search_runs;
 create policy search_runs_member_insert on public.search_runs for insert to authenticated with check (searcher_id = auth.uid());
+
+drop policy if exists site_previews_team_select on public.site_previews;
+create policy site_previews_team_select on public.site_previews for select to authenticated using (true);
+drop policy if exists site_previews_team_insert on public.site_previews;
+create policy site_previews_team_insert on public.site_previews for insert to authenticated with check (created_by = auth.uid());
+drop policy if exists site_previews_team_update on public.site_previews;
+create policy site_previews_team_update on public.site_previews for update to authenticated using (true) with check (true);
+revoke all on public.site_previews from public, anon, authenticated;
+grant select, insert, update on public.site_previews to authenticated;
 
 drop policy if exists sales_team_read on public.sales;
 create policy sales_team_read on public.sales for select to authenticated using (true);

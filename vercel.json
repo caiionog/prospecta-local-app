@@ -1,6 +1,9 @@
 {
   "framework": null,
   "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/p/:slug", "destination": "/api/preview/:slug" }
+  ],
   "functions": {
     "api/[...path].js": {
       "maxDuration": 60
