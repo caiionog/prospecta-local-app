@@ -35,6 +35,23 @@ create index if not exists prospects_temperature_idx on public.prospects(tempera
 create index if not exists prospects_assigned_to_idx on public.prospects(assigned_to);
 create index if not exists prospects_city_niche_idx on public.prospects(country, city, niche);
 
+create table if not exists public.search_runs (
+  id uuid primary key default gen_random_uuid(),
+  country char(2) not null,
+  country_name text not null,
+  city text not null,
+  city_label text not null default '',
+  city_osm_type text not null default '',
+  city_osm_id text not null default '',
+  niche text not null,
+  found integer not null default 0 check (found >= 0),
+  added integer not null default 0 check (added >= 0),
+  source text not null default 'OpenStreetMap',
+  searcher_id uuid not null references public.profiles(id) on delete restrict,
+  searched_at timestamptz not null default now()
+);
+create index if not exists search_runs_recent_idx on public.search_runs(searched_at desc);
+
 create table if not exists public.sales (
   id uuid primary key default gen_random_uuid(),
   prospect_id text not null references public.prospects(id) on delete restrict,
@@ -71,6 +88,7 @@ for each row execute procedure public.create_prospecta_profile();
 
 alter table public.profiles enable row level security;
 alter table public.prospects enable row level security;
+alter table public.search_runs enable row level security;
 alter table public.sales enable row level security;
 
 drop policy if exists profiles_team_read on public.profiles;
@@ -86,6 +104,11 @@ drop policy if exists prospects_team_insert on public.prospects;
 create policy prospects_team_insert on public.prospects for insert to authenticated with check (true);
 drop policy if exists prospects_team_update on public.prospects;
 create policy prospects_team_update on public.prospects for update to authenticated using (true) with check (true);
+
+drop policy if exists search_runs_team_read on public.search_runs;
+create policy search_runs_team_read on public.search_runs for select to authenticated using (true);
+drop policy if exists search_runs_member_insert on public.search_runs;
+create policy search_runs_member_insert on public.search_runs for insert to authenticated with check (searcher_id = auth.uid());
 
 drop policy if exists sales_team_read on public.sales;
 create policy sales_team_read on public.sales for select to authenticated using (true);

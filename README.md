@@ -18,7 +18,8 @@ Não precisa instalar pacotes npm. O app usa rede para consultar Nominatim e Ove
 - Países da América do Sul, Europa e América do Norte.
 - **Quente:** tem telefone e não foi identificado site próprio. **Morno:** sem telefone. **Frio:** tem site próprio e telefone.
 - Redes sociais não contam como site próprio. O botão WhatsApp aparece quando o formato do número parece celular; essa inferência pode errar.
-- A lista preserva leads de buscas anteriores e oferece filtro por temperatura e status. **Nova busca** limpa a cidade selecionada para pesquisar outra cidade ou país.
+- Cada nova busca filtra a tabela pela cidade e segmento selecionados, para não misturar resultados de outras cidades. O painel **Pesquisas salvas** guarda cidade, país, segmento, quantidade, data e pessoa da equipe; **Buscar de novo** repete a consulta.
+- Leads e pesquisas anteriores ficam armazenados. **Nova busca** limpa a cidade selecionada e mostra os leads guardados enquanto você prepara outra pesquisa.
 
 OpenStreetMap é uma base comunitária e não lista todos os estabelecimentos. Os resultados estão limitados à resposta do Overpass (até 500 por consulta). A fonte é indicada no app. Consulte as [políticas do Nominatim](https://operations.osmfoundation.org/policies/nominatim/) e os termos do Overpass antes de uso intensivo. Atribuição e obrigações ODbL continuam aplicáveis.
 
@@ -40,7 +41,7 @@ O acesso local `admin` / `1234` é apenas para rodar no computador e não é usa
 
 ## Publicar no GitHub e compartilhar com a equipe
 
-O `.gitignore` exclui `dados.json` e segredos `.env`. Depois de criar o repositório privado, adicione os colegas em **Settings → Collaborators** ou convide o time pela organização do GitHub. A autenticação GitHub desta máquina precisa ser renovada antes de criar e enviar o repositório.
+O `.gitignore` exclui `dados.json` e segredos `.env`. Adicione colegas em **Settings → Collaborators** ou convide o time pela organização do GitHub.
 
 ## Origem
 
