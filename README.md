@@ -8,7 +8,7 @@ App de prospecção de negócios locais com OpenStreetMap/Overpass, pipeline, me
 2. Extraia a pasta `prospecta-app` para um local permanente.
 3. Execute `Iniciar-Prospecta.ps1` ou rode `node server.js` nessa pasta.
 4. Abra `http://localhost:3000`.
-5. Primeiro acesso local: `admin` / `1234`. Troque a senha em **Configurações**.
+5. No primeiro acesso local, crie seu usuário e senha de administrador na tela inicial.
 
 Não precisa instalar pacotes npm. O app usa rede para consultar Nominatim e Overpass. Os registros locais ficam em `dados.json`; o arquivo é ignorado pelo Git. Faça cópia desse arquivo para preservar dados locais.
 
